@@ -225,6 +225,7 @@ function split() {
 }
 
 /* ---------- views ---------- */
+let howQuote = false;
 let view = 'today', moreOpen = false, doneOpen = false, focusAdd = false, heartOn = false;
 const app = $('#app'), nav = $('#nav'), layer = $('#layer');
 const ICON = {
@@ -311,6 +312,7 @@ function vToday() {
       <span style="color:var(--pink);font-weight:800">→</span>
     </button>
     ${new Date().getHours() >= 18 ? '<button class="why" data-go="evening">☾ Evening wind-down →</button>' : ''}
+    <button class="why" data-act="how">${ICON.info} How it works</button>
     ${canSave ? '' : '<p style="font-size:12px;color:var(--mute);text-align:center">Saving is turned off in this browser, so your list resets when you close it.</p>'}`;
 }
 function vRoutines() {
@@ -451,6 +453,21 @@ function maybeQuote(force) {
     <button class="btn" data-act="closeov" style="background:#F6B5CF;color:#4A1530">Back to my day</button>`, '#4A1530', '#FBF5EF');
   return true;
 }
+function showHow(first) {
+  const step = (n, art, title, sub) => `<div style="display:flex;gap:14px;align-items:center;background:#fff;border-radius:18px;padding:14px">
+      <div style="width:96px;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px">${art}</div>
+      <div style="display:flex;flex-direction:column;gap:3px"><span class="cap" style="font-size:11px">Step ${n}</span><b class="pf" style="font-size:19px;line-height:1.15">${title}</b><span style="font-size:13px;color:#7A4E63;line-height:1.35">${sub}</span></div></div>`;
+  const miniTask = (t, done) => `<div style="display:flex;align-items:center;gap:6px;background:${done ? '#F8EDF1' : '#FBF5EF'};border-radius:9px;padding:6px 7px;width:96px"><span style="width:14px;height:14px;border-radius:4px;flex:none;border:1.5px solid #D98BAE;${done ? 'background:#C2467A;border-color:#C2467A' : ''};display:flex;align-items:center;justify-content:center">${done ? '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>' : ''}</span><span style="font-size:10px;font-weight:500;${done ? 'text-decoration:line-through;color:#B07A92' : ''}">${t}</span></div>`;
+  const art1 = miniTask('Call the bank') + `<div style="display:flex;gap:5px;align-items:center">${ICON.heart(1).replace(/22/g, '15')}<span style="font-size:10px;color:#B07A92">= matters</span></div>`;
+  const art2 = miniTask('Call the bank', 1) + `<div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center"><span class="tok" style="font-size:10px;padding:2px 7px">+1 ✦</span><span class="tok" style="font-size:10px;padding:2px 7px;background:#F3E5EC">💧 +½</span></div>`;
+  const art3 = `<svg width="78" height="62" viewBox="0 0 78 62" aria-hidden="true"><path d="M8 30 39 6l31 24v28H8z" fill="#F8E1EA" stroke="#C2467A" stroke-width="2.5" stroke-linejoin="round"/><rect x="18" y="38" width="30" height="12" rx="5" fill="#C2467A"/><rect x="16" y="34" width="8" height="16" rx="3" fill="#A33768"/><rect x="42" y="34" width="8" height="16" rx="3" fill="#A33768"/><circle cx="60" cy="40" r="6" fill="#3F8A5A"/><rect x="58" y="44" width="4" height="8" fill="#C9785A"/></svg><span class="tok" style="font-size:10px;padding:2px 7px">✦ → 🛋️</span>`;
+  sheet(`<div style="display:flex;align-items:flex-end;gap:12px"><div class="arch" style="width:52px;height:60px">${size(A.melSmile, 56)}</div><h2 style="font-size:28px">How it works</h2></div>
+    ${step(1, art1, 'Add what\'s on today', 'Just the name. Tap the heart on anything that really matters.')}
+    ${step(2, art2, 'Tick it off, earn tokens', '✦ 1 per task, ½ per little ritual, and a ✦ 3 bonus for finishing your list.')}
+    ${step(3, art3, 'Decorate your home', 'Spend tokens on furniture, paint and plants for your new place. Move things anywhere.')}
+    <p style="font-size:12.5px;color:#B07A92;text-align:center;line-height:1.4">☾ Each morning starts fresh. Anything unfinished simply carries over.</p>
+    <button class="btn" data-act="howDone">${first ? 'Let\'s go' : 'Got it'}</button>`);
+}
 function showScience() {
   sheet(`<h2 style="font-size:28px">Why it works</h2>
     <p style="font-size:13px;color:var(--mute)">Optional reading. Every rating is honest.</p>
@@ -508,7 +525,9 @@ document.addEventListener('click', e => {
     case 'idea': S.tasks.push({ id:uid(), label:b.dataset.text, matters:false, done:false }); save(); render(); break;
     case 'fold': moreOpen = !moreOpen; render(); break;
     case 'foldDone': doneOpen = !doneOpen; render(); break;
-    case 'finishDump': S.onboarded = true; view = 'today'; save(); render(); window.scrollTo(0, 0); if (S.tasks.length) maybeQuote(true); break;
+    case 'finishDump': S.onboarded = true; S.howSeen = 1; view = 'today'; save(); render(); window.scrollTo(0, 0); howQuote = true; showHow(1); break;
+    case 'howDone': close(); if (howQuote && S.tasks.length) { howQuote = false; maybeQuote(true); } howQuote = false; break;
+    case 'how': howQuote = false; showHow(0); break;
     case 'science': showScience(); break;
     case 'rtick': rtick(b.dataset.id, b); break;
     case 'redit': routineSheet(); break;
@@ -534,6 +553,7 @@ window.App = {
   sheet, close
 };
 load(); render();
+if (S.onboarded && !S.howSeen) { S.howSeen = 1; save(); howQuote = false; setTimeout(() => showHow(1), 400); }
 }
 </script>
 <script type="module">
