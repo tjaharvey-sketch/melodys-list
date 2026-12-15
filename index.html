@@ -170,14 +170,27 @@ const QUOTES = [
   { who:'Dolly Parton', q:'Find out who you are, and do it on purpose.', src:'Interview with Stylist, 2019', fx:'gems' }
 ];
 const ASTRO = [
-  'Leo moon today: main-character energy. Things get done.',
-  'Gemini sun: two brains, one list. You have this.',
-  'Leo rising: walk in like you own the day. You do.',
-  'Venus in Leo: big heart, big wins. The universe is on your side.',
-  'Gemini sun: quick mind, quick ticks. Today flows.',
-  'Leo moon: every tick is applause. Take the bow.',
-  'The stars are lined up for you today. Go get it.'
+  'Gemini sun: curious, quick and three steps ahead. Today flows.',
+  'Leo rising: people feel your warmth before you say a word.',
+  'Leo moon: you glow when you look after yourself. One kind thing for you today.',
+  'Venus in Leo: you love big and beautifully. Let today feel like you.',
+  'Mars in Libra: you get things done with grace. Balance beats rushing.',
+  'Mercury in Cancer: trust your gut. It knows what matters today.',
+  'Triple Leo: rising, moon and Venus. Shining is the plan.',
+  'Gemini sun, Libra Mars: two air signs. Light, quick, unstoppable.',
+  'Gemini sun: two ideas at once? Pick one, tick it, then the other.',
+  'Leo rising: walk in like the day was waiting for you. It was.',
+  'Mercury in Cancer: write it down and let your mind rest.',
+  'Leo moon: every tick is a little applause. Take the bow.'
 ];
+const STAR = {
+  dump: 'Mercury in Cancer: your mind feels lighter once it is on the page.',
+  tick: ['Mars in Libra: smooth and done.', 'Gemini quick.', 'Mars in Libra: graceful, not rushed.', 'Leo rising: they saw that.', 'Main-character behaviour.', 'Look at you go.', 'That is the energy.', 'Leo moon approves.'],
+  done: ['Triple Leo: take the bow, you earned it.', 'Leo moon, Leo Venus, Leo rising: all three are cheering.', 'The universe is on your side today.'],
+  ritual: 'Mars in Libra loves a little balance. Small, steady, every day.',
+  evening: ['Leo moon: rest is part of shining.', 'Leo moon: you did enough today. Be proud of that.', 'Mercury in Cancer: let the thoughts settle. Tomorrow has them.'],
+  welcome: 'Gemini sun, Leo rising. This was made for you.'
+};
 const SCIENCE = [
   { f:'Ticking things off', m:1, x:'Across 138 experiments, tracking progress helped people reach goals. Physically recording it helped most.', c:'Harkin et al. 2016 · Psychological Bulletin · 19,951 people' },
   { f:'A heart, not an urgency score', m:0, x:'People pick urgent-feeling tasks over important ones, even when that pays off less.', c:'Zhu, Yang & Hsee 2018 · J. Consumer Research · 5 experiments' },
@@ -256,6 +269,7 @@ function vWelcome() {
       <div class="bob arch" style="width:186px;height:210px">${size(A.melSmile, 194)}</div>
       <h1 style="font-size:40px">Hi Melody.</h1>
       <p style="font-size:16px;color:#7A4E63;line-height:1.5">Small steps. Little wins.<br>A home to build.</p>
+      <p style="font-size:12.5px;color:#B07A92">☾ ${STAR.welcome}</p>
     </div>
     <div style="flex:1"></div>
     <button class="btn" data-act="start">Let's start</button>
@@ -265,6 +279,7 @@ function vDump() {
   return `<div style="display:flex;flex-direction:column;gap:6px;padding-top:12px">
       <h1 style="font-size:32px">What's on today?</h1>
       <p style="color:#3E3240">Just the name. Tap the heart if it really matters.</p>
+      <p style="font-size:12.5px;color:#B07A92">☾ ${STAR.dump}</p>
     </div>
     ${addRow('e.g. call insurance')}
     <div style="display:flex;flex-direction:column;gap:8px">${S.tasks.map(x => taskBtn(x)).join('')}</div>
@@ -334,6 +349,7 @@ function routineSheet() {
   const ideas = ROUTINE_IDEAS.filter(([, t]) => !r.some(x => x.label === t));
   sheet(`<h2 style="font-size:28px">Little rituals</h2>
     <p style="font-size:14px;color:#3E3240">They come back each morning. ½ ✦ every time you do one. Miss a day? Nothing resets.</p>
+    <p style="font-size:12.5px;color:#B07A92">☾ ${STAR.ritual}</p>
     <div style="display:flex;flex-direction:column;gap:6px">${r.map(x => `<div style="display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:8px 8px 8px 14px"><span style="font-size:20px">${x.e || '✦'}</span><span style="flex:1;font-weight:600;overflow-wrap:anywhere">${esc(x.label)}</span><button class="del" data-act="rdel" data-id="${x.id}" aria-label="Remove ${esc(x.label)}">${ICON.x}</button></div>`).join('')}</div>
     ${full ? `<p style="font-size:13px;color:var(--mute);text-align:center">Six is plenty. Remove one to add another.</p>` : `<div class="addrow"><input id="radd" placeholder="Your own, e.g. walk at lunch" maxlength="40" autocomplete="off" enterkeyhint="done" aria-label="Add a daily routine"><button class="sq plus" data-act="radd" aria-label="Add">${ICON.plus}</button></div>
     ${ideas.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px">${ideas.map(([e, t]) => `<button class="chip" data-act="raddIdea" data-e="${e}" data-text="${esc(t)}" style="padding:8px 12px;font-size:13px;background:#fff;border:1.5px dashed #E3B2C7;color:var(--purp)">${e} ${esc(t)}</button>`).join('')}</div>` : ''}`}
@@ -358,7 +374,7 @@ function rtick(id, el) {
 function vEvening() {
   const doneToday = [...S.routines.filter(x => x.day === S.day), ...S.tasks.filter(x => x.done)];
   return `<div style="display:flex;align-items:center;gap:12px;padding-top:12px"><div class="arch" style="width:60px;height:70px">${size(A.melSleepy, 64)}</div>
-      <div><span class="cap" style="color:#C9A0B6">Evening</span><h1 style="font-size:28px">Lovely day, Melody.</h1></div></div>
+      <div><span class="cap" style="color:#C9A0B6">Evening</span><h1 style="font-size:28px">Lovely day, Melody.</h1><span style="font-size:12.5px;color:#C9A0B6">☾ ${STAR.evening[dayNum() % STAR.evening.length]}</span></div></div>
     <div style="background:#3B1630;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px">
       <span class="cap" style="color:#C9A0B6">Today you did</span>
       <div style="display:flex;flex-wrap:wrap;gap:6px">${doneToday.length ? doneToday.map(x => `<span class="chip" style="background:var(--rose);color:var(--plum)">${x.e ? x.e + ' ' : ''}${esc(x.label)}</span>`).join('') : '<span style="color:#EADDF0;font-size:14px">You showed up. That counts.</span>'}</div>
@@ -430,7 +446,7 @@ function sheet(html, bg, color) {
   const f = layer.querySelector('.sheet button'); if (f) f.focus({ preventScroll:true });
 }
 function cheer(msg) {
-  const lines = ['Look at you go.', 'That is the energy.', 'Main-character behaviour.', 'Gemini brain, fully on.', 'Smooth. Next.', 'Leo moon approves.'];
+  const lines = STAR.tick;
   const d = document.createElement('div');
   d.className = 'toast'; d.style.cssText += ';display:flex;align-items:center;gap:10px;padding:6px 16px 6px 6px;background:var(--plum)';
   d.innerHTML = `<span class="hop" style="display:inline-block;width:40px;height:40px;border-radius:50%;overflow:hidden;background:#F8E1EA">${size(A.melHappy, 40)}</span><span>${msg ? esc(msg) : '+1 ✦ · ' + lines[Math.floor(Math.random() * lines.length)]}</span>`;
@@ -479,7 +495,7 @@ function cleared() {
   sheet(`<div style="display:flex;flex-direction:column;align-items:center"><div style="margin-bottom:-18px;position:relative;z-index:1">${BOW(130, '#F6B5CF')}</div><div class="hop arch" style="width:150px;height:170px">${size(A.melHappy, 160)}</div></div>
     <h2 style="font-size:36px;text-align:center">Whole list, done.</h2>
     <p style="text-align:center"><span class="tok" style="font-size:18px;padding:8px 18px">+3 ✦ bonus</span></p>
-    <span style="align-self:center;font-size:13px;color:#E9C9D6">☾ The universe is on your side today.</span>
+    <span style="align-self:center;font-size:13px;color:#E9C9D6;text-align:center">☾ ${STAR.done[dayNum() % STAR.done.length]}</span>
     <button class="btn" data-go="home" style="background:#FBF5EF;color:var(--plum)">Spend them on your home</button>
     <button class="btn ghost" data-act="closeov" style="background:transparent;color:#E9C9D6;border-color:#7A3E5C">Later</button>`, '#4A1530', '#FBF5EF');
 }
@@ -547,7 +563,7 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S && S.day !== todayStr()) { rollover(); render(); } });
 
-window.App = {
+window.App = { star: STAR,
   get S() { return S; }, save, toast,
   spend(n) { if (S.tokens < n) return false; S.tokens = Math.round((S.tokens - n) * 2) / 2; save(); return true; }, fmt,
   sheet, close
@@ -602,7 +618,28 @@ function arches(g, s, bg, fg, n) { fill(g, s, bg); g.fillStyle = fg; const w = s
 function palms(g, s, bg, fg) { fill(g, s, bg); g.strokeStyle = fg; g.fillStyle = fg; g.lineWidth = s * .012; for (const [x, y, a] of [[.25, .3, -.4], [.75, .75, .5], [.8, .2, 2.4], [.2, .8, 2.8]]) { g.save(); g.translate(x * s, y * s); g.rotate(a); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -s * .22); g.stroke(); for (let i = 0; i < 7; i++) { const t = -s * .03 * i; g.beginPath(); g.ellipse(-s * .05, t - s * .02, s * .055, s * .014, .5, 0, 7); g.fill(); g.beginPath(); g.ellipse(s * .05, t - s * .02, s * .055, s * .014, -.5, 0, 7); g.fill(); } g.restore(); } }
 function cherries(g, s, bg) { fill(g, s, bg); for (const [x, y] of [[.25, .3], [.75, .75], [.75, .2], [.2, .78]]) { g.strokeStyle = '#3A9460'; g.lineWidth = s * .012; g.beginPath(); g.moveTo(x * s - s * .03, y * s); g.quadraticCurveTo(x * s, y * s - s * .1, x * s + s * .04, y * s - s * .12); g.lineTo(x * s + s * .05, y * s + s * .01); g.stroke(); g.fillStyle = '#C81E3A'; g.beginPath(); g.arc(x * s - s * .03, y * s + s * .02, s * .035, 0, 7); g.fill(); g.beginPath(); g.arc(x * s + s * .05, y * s + s * .03, s * .035, 0, 7); g.fill(); } }
 function waves(g, s, bg, fg) { fill(g, s, bg); g.strokeStyle = fg; g.lineWidth = s * .02; for (let y = 0; y < 4; y++) { g.beginPath(); for (let x = 0; x <= s; x += 4) g.lineTo(x, y * s / 4 + s / 8 + Math.sin(x / s * Math.PI * 4) * s * .03); g.stroke(); } }
-function leopard(g, s, bg) { fill(g, s, bg); let seed = 3; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280; for (let i = 0; i < 26; i++) { const x = rnd() * s, y = rnd() * s, r = s * (.03 + rnd() * .02); g.fillStyle = '#8A5A2E'; g.beginPath(); g.ellipse(x, y, r, r * .8, rnd() * 3, 0, 7); g.fill(); g.strokeStyle = '#2A1A12'; g.lineWidth = s * .014; g.beginPath(); g.arc(x, y, r * 1.15, rnd() * 2, rnd() * 2 + 4); g.stroke(); } }
+function leopard(g, s, bg, ink, mid) {
+  bg = bg || '#D9A35A';
+  const hx = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16)), [, G, B] = hx(bg), pink = B > G;
+  ink = ink || (pink ? '#4A1530' : '#170D08'); mid = mid || (pink ? '#E39BBB' : '#9A5A1E');
+  fill(g, s, bg);
+  let seed = 17; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 220; i++) { g.fillStyle = `rgba(${pink ? '255,255,255' : '255,230,190'},${.05 + rnd() * .07})`; g.beginPath(); g.arc(rnd() * s, rnd() * s, s * (.01 + rnd() * .025), 0, 7); g.fill(); }
+  const ros = []; for (let i = 0; i < 58; i++) ros.push([rnd() * s, rnd() * s, s * (.02 + rnd() * .016), rnd() * 6.28, 3 + Math.floor(rnd() * 3), rnd(), rnd()]);
+  const dots = []; for (let i = 0; i < 70; i++) dots.push([rnd() * s, rnd() * s, s * (.004 + rnd() * .007), rnd() * 6.28, rnd()]);
+  const OFF = [[0, 0], [s, 0], [-s, 0], [0, s], [0, -s], [s, s], [-s, -s], [s, -s], [-s, s]];
+  for (const [ox, oy] of OFF) for (const [x0, y0, r, rot, k, q, w] of ros) {
+    const x = x0 + ox, y = y0 + oy; if (x < -3 * r || y < -3 * r || x > s + 3 * r || y > s + 3 * r) continue;
+    g.fillStyle = mid; g.beginPath(); g.ellipse(x, y, r * (.7 + w * .2), r * (.55 + q * .15), rot, 0, 7); g.fill();
+    g.fillStyle = ink;
+    for (let a = 0; a < k; a++) {
+      const ang = rot + a / k * Math.PI * 2 + (((a * 7 + 3) % 5) / 5 - .5) * .5, rr = r * (1 + (((a * 3) % 4) / 4 - .4) * .25);
+      const bx = x + Math.cos(ang) * rr, by = y + Math.sin(ang) * rr * .85, L = r * (.36 + ((a + k) % 3) * .1) * (.85 + q * .3), T = r * (.17 + ((a * 5) % 3) * .04);
+      g.beginPath(); g.ellipse(bx, by, L, T, ang + Math.PI / 2 + (w - .5) * .6, 0, 7); g.fill();
+    }
+  }
+  for (const [ox, oy] of OFF) for (const [x0, y0, r, rot, q] of dots) { const x = x0 + ox, y = y0 + oy; if (x < -10 || y < -10 || x > s + 10 || y > s + 10) continue; g.fillStyle = ink; g.beginPath(); g.ellipse(x, y, r * (1 + q), r, rot, 0, 7); g.fill(); }
+}
 
 function planks(g, s, base, dark, n, herring) {
   fill(g, s, base);
@@ -679,7 +716,8 @@ const WALLPAPERS = [
   { id: 'wp29', n: 'Wavy lines', price: 2, d: (g, s) => waves(g, s, '#F6EEDF', '#E07AA8') },
   { id: 'wp30', n: 'Lilac waves', price: 2, d: (g, s) => waves(g, s, '#EEE6F7', '#9D7BC9') },
   { id: 'wp31', n: 'Checkerboard', price: 2, d: (g, s) => checks(g, s, '#F8DCE6', '#FFFFFF', 4) },
-  { id: 'wp32', n: 'Leopard', price: 3, d: (g, s) => leopard(g, s, '#E3B26A') },
+  { id: 'wp32', n: 'Leopard', price: 3, d: (g, s) => leopard(g, s, '#CC8D48') },
+  { id: 'wp41', n: 'Pink leopard', price: 3, d: (g, s) => leopard(g, s, '#F6C6D6') },
   { id: 'wp33', n: 'Marble', price: 3, d: (g, s) => marble(g, s, '#F4F1F0', '#9A9098') },
   { id: 'wp34', n: 'Pink marble', price: 3, d: (g, s) => marble(g, s, '#F6D9E3', '#B9758F') },
   { id: 'wp35', n: 'Groovy swirl', price: 3, d: (g, s) => { fill(g, s, '#F6B5CF'); tileDraw(g, s, () => [[0, 0], [s / 2, s / 2]].forEach(([x, y]) => ['#C2467A', '#F7A23B', '#FBF5EF', '#8E4BC9', '#F6B5CF'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, s * (.34 - i * .065), 0, 7); g.fill(); }))); } },
@@ -867,7 +905,7 @@ const ITEMS = [
   { id: 'rug_runner', n: 'Runner', cat: 'Rugs', p: 1, pal: 'fab', def: '#A3246B', flat: 1, b: c => grp(box(.8, .015, 2.6, M(c, { roughness: 1 }), 0, 0, 0)) },
   { id: 'rug_stripe', n: 'Striped rug', cat: 'Rugs', p: 2, pal: 'fab', def: '#E07AA8', flat: 1, b: c => { const t = canvasTex('rug-stripe-' + c, 128, (g, s) => stripes(g, s, '#FBF8F4', c, 8)); return grp(box(2.2, .015, 1.6, new THREE.MeshStandardMaterial({ map: t, roughness: 1 }), 0, 0, 0)); } },
   { id: 'rug_check', n: 'Checkerboard rug', cat: 'Rugs', p: 2, pal: 'fab', def: '#F2B8CC', flat: 1, b: c => { const t = canvasTex('rug-check-' + c, 128, (g, s) => checks(g, s, '#FBF8F4', c, 6)); return grp(box(2.0, .015, 2.0, new THREE.MeshStandardMaterial({ map: t, roughness: 1 }), 0, 0, 0)); } },
-  { id: 'rug_leopard', n: 'Leopard rug', cat: 'Rugs', p: 3, pal: 'none', flat: 1, b: () => { const t = canvasTex('rug-leo', 256, (g, s) => leopard(g, s, '#E3B26A')); const m = mesh(new THREE.CylinderGeometry(1, 1, .015, 48), new THREE.MeshStandardMaterial({ map: t, roughness: 1 }), 0, .008, 0); m.scale.set(1.3, 1, .9); return grp(m); } },
+  { id: 'rug_leopard', n: 'Leopard rug', cat: 'Rugs', p: 3, pal: 'none', flat: 1, b: () => { const t = canvasTex('rug-leo4', 512, (g, s) => leopard(g, s, '#C4843E')); const m = mesh(new THREE.CylinderGeometry(1, 1, .015, 48), new THREE.MeshStandardMaterial({ map: t, roughness: 1 }), 0, .008, 0); m.scale.set(1.3, 1, .9); return grp(m); } },
   { id: 'rug_persian', n: 'Persian rug', cat: 'Rugs', p: 3, pal: 'fab', def: '#6E1747', flat: 1, b: c => { const t = canvasTex('rug-pers-' + c, 256, (g, s) => { fill(g, s, c); g.strokeStyle = '#F7D267'; g.lineWidth = 8; g.strokeRect(14, 14, s - 28, s - 28); g.lineWidth = 3; g.strokeRect(30, 30, s - 60, s - 60); g.fillStyle = '#F7D267'; g.beginPath(); g.moveTo(s / 2, s * .3); g.lineTo(s * .7, s / 2); g.lineTo(s / 2, s * .7); g.lineTo(s * .3, s / 2); g.fill(); g.fillStyle = c; g.beginPath(); g.arc(s / 2, s / 2, s * .07, 0, 7); g.fill(); }); return grp(box(2.4, .015, 1.7, new THREE.MeshStandardMaterial({ map: t, roughness: 1 }), 0, 0, 0)); } },
   { id: 'rug_shag', n: 'Shaggy rug', cat: 'Rugs', p: 2, pal: 'fab', def: '#F7F5F4', flat: 1, b: c => { const t = canvasTex('rug-shag-' + c, 128, (g, s) => carpet(g, s, c)); const m = mesh(new THREE.CylinderGeometry(1, 1, .03, 48), new THREE.MeshStandardMaterial({ map: t, roughness: 1 }), 0, .015, 0); m.scale.set(1.2, 1, .85); return grp(m); } },
   // ---- Wall decor
@@ -1164,7 +1202,7 @@ const FUNKY = [
 ];
 ITEMS.push(...FUNKY);
 /* ===== Leopard, Martini bar, Glam & girly, Hanging ===== */
-function leoMat(bg = '#E3B26A', key = 'leo') { const t = canvasTex('leo-' + key + bg, 256, (g, s) => leopard(g, s, bg)); return new THREE.MeshStandardMaterial({ map: t, roughness: .85 }); }
+function leoMat(bg = '#C4843E', key = 'leo', rx = .85, ry = .85) { if (bg === '#E3B26A' || bg === '#D9A35A') bg = '#C4843E'; const t0 = canvasTex('leo3-' + bg, 512, (g, s) => leopard(g, s, bg)), tx = t0.clone(); tx.needsUpdate = true; tx.repeat.set(rx, ry); return new THREE.MeshStandardMaterial({ map: tx, roughness: .95 }); }
 function martiniGlass(x, y, z, s = 1) { const gl = new THREE.MeshStandardMaterial({ color: '#E8F4F8', transparent: true, opacity: .5, roughness: .05 }); const g = grp(cyl(.035 * s, .035 * s, .004, gl, 0, 0, 0), cyl(.004 * s, .004 * s, .08 * s, gl, 0, 0, 0)); const cup = mesh(new THREE.ConeGeometry(.055 * s, .06 * s, 20, 1, true), gl, 0, .11 * s, 0); cup.rotation.x = Math.PI; g.add(cup, mesh(new THREE.ConeGeometry(.045 * s, .045 * s, 20), M('#D9E6C8', { transparent: true, opacity: .8 }), 0, .113 * s, 0).rotateX(Math.PI), sph(.012 * s, M('#6B7A2E'), .015 * s, .125 * s, 0), cyl(.0015, .0015, .07 * s, GOLD, .015 * s, .1 * s, 0)); g.children[g.children.length - 2].rotation.x = Math.PI; g.position.set(x, y, z); return g; }
 function bottle(x, y, z, c, h = .3) { return grp(cyl(.04, .04, h * .7, M(c, { roughness: .15, transparent: true, opacity: .85 }), x, y, z), cyl(.04, .015, h * .12, M(c, { roughness: .15 }), x, y + h * .7, z), cyl(.012, .012, h * .18, M(c), x, y + h * .82, z)); }
 function shaker(x, y, z) { const m = metal('#D8DADF'); return grp(cyl(.045, .035, .16, m, x, y, z), cyl(.035, .025, .05, m, x, y + .16, z), cyl(.012, .012, .03, m, x, y + .21, z)); }
@@ -1177,14 +1215,14 @@ const GLAM = [
   { id: 'leo_sofa', n: 'Leopard sofa', cat: 'Leopard', p: 3, pal: 'none', b: () => { const g = sofaBase('#E3B26A', 2.1, { leg: '#D6B06A' }); g.traverse(o => { if (o.isMesh && o.material && o.material.color && o.material.color.getHexString() === 'e3b26a') o.material = leoMat(); }); return g; } },
   { id: 'leo_pink', n: 'Pink leopard loveseat', cat: 'Leopard', p: 3, pal: 'none', b: () => { const g = sofaBase('#F2B8CC', 1.5, { leg: '#D6B06A' }); g.traverse(o => { if (o.isMesh && o.material && o.material.color && o.material.color.getHexString() === 'f2b8cc') o.material = leoMat('#F2B8CC', 'p'); }); return g; } },
   { id: 'leo_chaise', n: 'Leopard chaise', cat: 'Leopard', p: 3, pal: 'none', b: () => { const L = leoMat(); const g = grp(rb(1.6, .38, .65, .08, L, 0, .1, 0), rb(.3, .4, .65, .1, L, -.68, .45, 0)); g.children[1].rotation.z = .3; legs4(g, 1.5, .55, .1, GOLD, .02, .05); return g; } },
-  { id: 'leo_ott', n: 'Leopard ottoman', cat: 'Leopard', p: 1, pal: 'none', b: () => grp(cyl(.36, .36, .4, leoMat(), 0, .04, 0, 32), ...[0, 1, 2, 3].map(i => cyl(.02, .02, .04, GOLD, Math.cos(i * 1.57) * .26, 0, Math.sin(i * 1.57) * .26))) },
+  { id: 'leo_ott', n: 'Leopard ottoman', cat: 'Leopard', p: 1, pal: 'none', b: () => grp((m => { m.material = [leoMat('#C4843E', 'o', 2.4, .55), leoMat(), leoMat()]; return m; })(cyl(.36, .36, .4, M('#C4843E'), 0, .04, 0, 32)), ...[0, 1, 2, 3].map(i => cyl(.02, .02, .04, GOLD, Math.cos(i * 1.57) * .26, 0, Math.sin(i * 1.57) * .26))) },
   { id: 'leo_bean', n: 'Leopard bean bag', cat: 'Leopard', p: 1, pal: 'none', b: () => grp(sph(.45, leoMat(), 0, .3, 0, 1.1, .68, 1.1), sph(.3, leoMat(), 0, .55, -.25, 1.2, .9, .6)) },
   { id: 'leo_bed', n: 'Leopard bed', cat: 'Leopard', p: 3, pal: 'none', b: () => { const g = bedV('#E3B26A', 'panel'); g.traverse(o => { if (o.isMesh && o.material && o.material.color && o.material.color.getHexString() === 'e3b26a') o.material = leoMat(); }); return g; } },
   { id: 'leo_throw', n: 'Leopard throw on a stand', cat: 'Leopard', p: 1, pal: 'none', b: () => { const m = metal('#D6B06A'), g = grp(cyl(.012, .012, 1.0, m, -.3, 0, 0), cyl(.012, .012, 1.0, m, .3, 0, 0), box(.62, .02, .02, m, 0, 1.0, 0), box(.65, .02, .3, m, 0, 0, 0), box(.55, .8, .03, leoMat(), 0, .25, 0)); return g; } },
-  { id: 'leo_lamp', n: 'Leopard shade lamp', cat: 'Leopard', p: 1, pal: 'none', light: 1.2, b: () => { const g = lampV('#E3B26A', { h: 1.45, baseC: '#2A2426' }); g.children[g.children.length - 1].material = new THREE.MeshStandardMaterial({ map: canvasTex('leo-shade', 256, (g2, s) => leopard(g2, s, '#F3D29A')), emissive: '#FFD9A0', emissiveIntensity: .5 }); return g; } },
+  { id: 'leo_lamp', n: 'Leopard shade lamp', cat: 'Leopard', p: 1, pal: 'none', light: 1.2, b: () => { const g = lampV('#E3B26A', { h: 1.45, baseC: '#2A2426' }); g.children[g.children.length - 1].material = new THREE.MeshStandardMaterial({ map: canvasTex('leo-shade3', 512, (g2, s) => leopard(g2, s, '#F3D29A', '#3A2412', '#D9A35A')), emissive: '#FFD9A0', emissiveIntensity: .5 }); return g; } },
   { id: 'leo_pet', n: 'Leopard pet bed', cat: 'Leopard', p: 1, pal: 'none', b: () => { const m = mesh(new THREE.TorusGeometry(.32, .1, 12, 32), leoMat(), 0, .1, 0); m.rotation.x = Math.PI / 2; return grp(m, cyl(.32, .32, .08, M('#F2B8CC'), 0, 0, 0)); } },
   { id: 'leo_cushions', n: 'Leopard floor cushions', cat: 'Leopard', p: 1, pal: 'none', b: () => grp(rb(.6, .14, .6, .06, leoMat(), -.25, 0, 0), rb(.6, .14, .6, .06, M('#2A2426'), .3, 0, .15), rb(.55, .12, .55, .06, leoMat('#F2B8CC', 'p'), .05, .14, .05)) },
-  { id: 'leo_art', n: 'Leopard print art', cat: 'Leopard', p: 1, pal: 'wood', def: '#D6B06A', place: 'wall', b: c => { const g = framed('stars', c); g.traverse(o => { if (o.isMesh && o.material && o.material.map) o.material = new THREE.MeshStandardMaterial({ map: canvasTex('leo-art', 256, (g2, s) => leopard(g2, s, '#F6B5CF')) }); }); return g; } },
+  { id: 'leo_art', n: 'Leopard print art', cat: 'Leopard', p: 1, pal: 'wood', def: '#D6B06A', place: 'wall', b: c => { const g = framed('stars', c); g.traverse(o => { if (o.isMesh && o.material && o.material.map) o.material = new THREE.MeshStandardMaterial({ map: canvasTex('leo-art3', 512, (g2, s) => leopard(g2, s, '#F6B5CF')) }); }); return g; } },
   { id: 'leo_heels', n: 'Leopard heels on a pouf', cat: 'Leopard', p: 1, pal: 'none', b: () => { const g = grp(cyl(.25, .25, .38, M('#4A1530'), 0, 0, 0, 24)); [-.08, .08].forEach(x => { const L = leoMat(); g.add(rb(.07, .04, .24, .02, L, x, .4, 0), cyl(.008, .004, .1, M('#C81E3A'), x, .38, -.1), rb(.06, .06, .08, .02, L, x, .42, .06)); }); return g; } },
   /* ---- Martini bar ---- */
   { id: 'mb_station', n: 'Martini station', cat: 'Martini bar', p: 3, pal: 'wood', def: '#4A1530', light: .4, b: c => { const g = cab(c, { w: 1.3, h: .9, d: .5, doors: 2, legs: .12 }); g.add(box(1.34, .03, .54, M('#F4F1F0', { roughness: .15 }), 0, 1.02, 0)); g.add(bottle(-.5, 1.05, -.1, '#DDEFF5'), bottle(-.4, 1.05, -.15, '#3F6E3A', .35), bottle(-.32, 1.05, -.08, '#E8C77E', .28), shaker(-.15, 1.05, 0), martiniGlass(.05, 1.05, .1), martiniGlass(.2, 1.05, .05), martiniGlass(.35, 1.05, .12), cyl(.05, .05, .12, new THREE.MeshStandardMaterial({ color: '#DDEFF5', transparent: true, opacity: .5 }), .5, 1.05, -.08), sph(.035, M('#6B7A2E'), .5, 1.1, -.08)); const sign = box(.6, .3, .02, lightbox('DIRTY MARTINI', '#4A1530', '#F6B5CF'), 0, 1.35, -.24); g.add(sign, cyl(.01, .01, .32, metal('#D6B06A'), -.25, 1.05, -.24), cyl(.01, .01, .32, metal('#D6B06A'), .25, 1.05, -.24)); return g; } },
@@ -1703,7 +1741,7 @@ function shopHTML() {
   } else {
     grid = ITEMS.filter(i => i.cat === shopTab).map(it => `<button class="it" data-h="buy" data-id="${it.id}" ${s.tokens < it.p ? 'aria-disabled="true"' : ''}><img src="${thumb(it.id)}" alt="" loading="lazy"><b>${esc2(it.n)}</b><span>✦ ${it.p}${it.pal !== 'none' ? ' · ' + PAL[it.pal].length + ' colours' : ''}</span></button>`).join('');
   }
-  return `<div class="cat"><div style="display:flex;align-items:center;padding:12px 14px 0"><b class="pf" style="font-size:22px;flex:1">${shopTab === 'Wallpaper' || shopTab === 'Floors' ? 'Walls &amp; floors' : 'Shop'}</b><span style="font-size:12px;color:var(--mute);margin-right:10px">Tick tasks to earn ✦</span><button class="hb" data-h="close" style="box-shadow:none;background:#fff;border:1.5px solid var(--line)">Close</button></div>
+  return `<div class="cat"><div style="display:flex;align-items:center;padding:12px 14px 0"><span style="flex:1;display:flex;flex-direction:column"><b class="pf" style="font-size:22px">${shopTab === 'Wallpaper' || shopTab === 'Floors' ? 'Walls &amp; floors' : 'Shop'}</b><span style="font-size:11.5px;color:#B07A92">☾ Venus in Leo: you were made for beautiful things.</span></span><span style="font-size:12px;color:var(--mute);margin-right:10px">Tick tasks to earn ✦</span><button class="hb" data-h="close" style="box-shadow:none;background:#fff;border:1.5px solid var(--line)">Close</button></div>
     <div class="tabs">${tabs.map(t => `<button data-h="tab" data-t="${t}" aria-pressed="${t === shopTab}">${LBL[t] || t}</button>`).join('')}</div>
     <div class="grid">${grid}</div>${surfPick ? surfPickHTML() : ''}</div>`;
 }
