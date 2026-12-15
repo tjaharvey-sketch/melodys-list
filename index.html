@@ -202,7 +202,7 @@ const SCIENCE = [
   { f:'No streaks, ever', m:0, x:'Seeing a broken streak made people less likely to keep going.', c:'Silverman & Barasch 2023 · J. Consumer Research' }
 ];
 const ROUTINE_IDEAS = [['💧','Drink 2L of water'],['👟','10k steps'],['🛏️','Make the bed'],['🥗','Eat a proper lunch'],['🧘','Stretch for 5 min'],['☀️','Get some daylight'],['📖','Read 10 pages'],['🧴','Skincare']];
-const RMAX = 6;
+const RMAX = 8;
 const fmt = n => { const w = Math.floor(n + 1e-9), h = n - w > .25; return w ? w + (h ? '½' : '') : (h ? '½' : '0'); };
 const IDEAS = ['Drink a glass of water', '10-minute tidy', 'Reply to one message', 'Step outside for 5 min', 'Eat a proper lunch', 'Put one thing away'];
 const MOODS = ['Here are your next three.', 'One down. Nice.', 'Two! Look at you.', 'Three done. Legend.', 'On a roll.', 'Unstoppable today.'];
@@ -351,7 +351,7 @@ function routineSheet() {
     <p style="font-size:14px;color:#3E3240">They come back each morning. ½ ✦ every time you do one. Miss a day? Nothing resets.</p>
     <p style="font-size:12.5px;color:#B07A92">☾ ${STAR.ritual}</p>
     <div style="display:flex;flex-direction:column;gap:6px">${r.map(x => `<div style="display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:8px 8px 8px 14px"><span style="font-size:20px">${x.e || '✦'}</span><span style="flex:1;font-weight:600;overflow-wrap:anywhere">${esc(x.label)}</span><button class="del" data-act="rdel" data-id="${x.id}" aria-label="Remove ${esc(x.label)}">${ICON.x}</button></div>`).join('')}</div>
-    ${full ? `<p style="font-size:13px;color:var(--mute);text-align:center">Six is plenty. Remove one to add another.</p>` : `<div class="addrow"><input id="radd" placeholder="Your own, e.g. walk at lunch" maxlength="40" autocomplete="off" enterkeyhint="done" aria-label="Add a daily routine"><button class="sq plus" data-act="radd" aria-label="Add">${ICON.plus}</button></div>
+    ${full ? `<p style="font-size:13px;color:var(--mute);text-align:center">Eight is plenty. Remove one to add another.</p>` : `<div class="addrow"><input id="radd" placeholder="Your own, e.g. walk at lunch" maxlength="40" autocomplete="off" enterkeyhint="done" aria-label="Add a daily routine"><button class="sq plus" data-act="radd" aria-label="Add">${ICON.plus}</button></div>
     ${ideas.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px">${ideas.map(([e, t]) => `<button class="chip" data-act="raddIdea" data-e="${e}" data-text="${esc(t)}" style="padding:8px 12px;font-size:13px;background:#fff;border:1.5px dashed #E3B2C7;color:var(--purp)">${e} ${esc(t)}</button>`).join('')}</div>` : ''}`}
     <button class="btn" data-act="closeov">Done</button>`);
 }
