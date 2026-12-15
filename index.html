@@ -1170,6 +1170,7 @@ let wallMeshes = [], wallMats = {}, floorMats = {}, itemRoot, lampLights = [], w
 let orbit = { tx: 4.6, tz: 3.3, r: 16.5, th: 1.25, ph: .68 };
 let mode = 'orbit', walk = { x: 3, z: 4.5, yaw: Math.PI * .75, pitch: -.05, jx: 0, jz: 0 };
 let selected = null, selRing = null, dragging = null, pointers = new Map(), gesture = null;
+const CUT = .12; let wallGroups = [];
 let shopOpen = false, shopTab = CATS[0], colourOpen = false, wallsDown = false, hintShown = false;
 const ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
 
@@ -1260,6 +1261,7 @@ function skyline() {
   return g;
 }
 function buildApartment() {
+  wallMeshes = []; winGlass = []; wallGroups = [];
   scene = new THREE.Scene();
   scene.background = new THREE.Color('#FBF5EF');
   scene.fog = new THREE.Fog('#FBF5EF', 60, 260);
@@ -1289,7 +1291,7 @@ function buildApartment() {
   const mullM = M('#2A2426');
   WALLS.forEach((wd, wi) => {
     const [ax, az] = wd.a, [bx, bz] = wd.b, len = Math.hypot(bx - ax, bz - az) + (wd.ext ? T : 0);
-    const grpW = new THREE.Group(); grpW.userData.wi = wi;
+    const grpW = new THREE.Group(); grpW.userData.wi = wi; wallGroups[wi] = grpW;
     const rotY = -Math.atan2(bz - az, bx - ax), cx = (ax + bx) / 2, cz = (az + bz) / 2;
     if (wd.glass) {
       const gl = new THREE.Mesh(new THREE.BoxGeometry(len, H, .03), glassM); gl.position.set(cx, H / 2, cz); gl.rotation.y = rotY; winGlass.push(gl); grpW.add(gl);
@@ -1309,7 +1311,7 @@ function buildApartment() {
   DOORS.forEach(([ax, az, bx, bz, glass]) => {
     const len = Math.hypot(bx - ax, bz - az), rotY = -Math.atan2(bz - az, bx - ax), cx = (ax + bx) / 2, cz = (az + bz) / 2;
     if (glass) { const b = new THREE.Mesh(new THREE.BoxGeometry(len, .1, .08), mullM); b.position.set(cx, H - .05, cz); b.rotation.y = rotY; scene.add(b); return; }
-    const l = new THREE.Mesh(new THREE.BoxGeometry(len, H - 2.1, T), wallMat(roomAt(cx + .2, cz + .2) || 'living')); l.position.set(cx, 2.1 + (H - 2.1) / 2, cz); l.rotation.y = rotY; l.castShadow = true; l.userData.lintel = 1; l.userData.wi = -1; scene.add(l); wallMeshes.push(l);
+    const l = new THREE.Mesh(new THREE.BoxGeometry(len, H - 2.1, T), wallMat(roomAt(cx + .2, cz + .2) || 'living')); l.position.set(cx, 2.1 + (H - 2.1) / 2, cz); l.rotation.y = rotY; l.castShadow = true; l.userData.lintel = 1; l.userData.near = WALLS.map((w, i) => i).filter(i => !WALLS[i].glass && [WALLS[i].a, WALLS[i].b].some(([x, z]) => Math.hypot(x - cx, z - cz) < len / 2 + .1)); l.userData.wi = -1; scene.add(l); wallMeshes.push(l);
   });
   FIXTURES.forEach(f => scene.add(fixture(f)));
   itemRoot = new THREE.Group(); scene.add(itemRoot);
@@ -1379,10 +1381,10 @@ function placeCamera() {
       if (wallsDown) show = false;
       else if (wd.ext) { const n = m.userData.nrm, out = new THREE.Vector3(3.8 - m.position.x, 0, 3.4 - m.position.z).dot(n) > 0 ? -1 : 1; show = (cp.x - m.position.x) * n.x * out + (cp.z - m.position.z) * n.z * out < 1; }
     }
-    ch.visible = show;
+    ch.visible = true; ch.userData.target = show ? 1 : CUT; ch.userData.down = !show;
   });
-  wallMeshes.filter(m => m.userData.lintel).forEach(l => l.visible = mode === 'walk' || !wallsDown);
-  itemRoot.children.forEach(g => { const d = dataOf(g.userData.u); if (d && d.w !== undefined && d.w >= 0) { const wg = scene.children.find(c => c.userData.wi === d.w); g.visible = wg ? wg.visible : true; } });
+  wallMeshes.filter(m => m.userData.lintel).forEach(l => l.visible = mode === 'walk' || (!wallsDown && !(l.userData.near || []).some(i => wallGroups[i] && wallGroups[i].scale.y < .97)));
+  itemRoot.children.forEach(g => { const d = dataOf(g.userData.u); if (d && d.w !== undefined && d.w >= 0) { const wg = wallGroups[d.w]; g.visible = wg ? !wg.userData.down && wg.scale.y > .9 : true; } });
 }
 function clampOrbit() { orbit.ph = Math.min(1.35, Math.max(.2, orbit.ph)); orbit.r = Math.min(22, Math.max(3, orbit.r)); orbit.tx = Math.min(9.9, Math.max(0, orbit.tx)); orbit.tz = Math.min(6.6, Math.max(0, orbit.tz)); }
 
@@ -1423,7 +1425,7 @@ function moveSelected(e) {
   const g = objOf(selected), d = dataOf(selected); if (!g || !d) return;
   ndc(e);
   if (g.userData.place === 'wall') {
-    const hits = ray.intersectObjects(wallMeshes.filter(m => !m.userData.glass && (m.parent.visible || m.userData.lintel)), false).filter(h => h.object.userData.wi >= 0);
+    const hits = ray.intersectObjects(wallMeshes.filter(m => !m.userData.glass && (!m.parent.userData.down || m.userData.lintel)), false).filter(h => h.object.userData.wi >= 0);
     const h = hits[0]; if (!h) return;
     const n = h.face.normal.clone().transformDirection(h.object.matrixWorld); n.y = 0; n.normalize();
     const p = h.point.clone().addScaledVector(n, .012);
@@ -1496,6 +1498,7 @@ function frame() {
   const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime;
   if (mode === 'walk') stepWalk(dt);
   placeCamera();
+  wallGroups.forEach(gw => { if (!gw) return; const tg = gw.userData.target ?? 1, sy = gw.scale.y; if (Math.abs(tg - sy) > .002) gw.scale.y = sy + (tg - sy) * Math.min(1, dt * 10); else gw.scale.y = tg; });
   itemRoot.children.forEach(g => g.traverse(o => { if (o.userData.spin) o.rotation.y += dt * .6; if (o.userData.lava !== undefined) o.position.y = .2 + (Math.sin(t * .8 + o.userData.lava) * .5 + .5) * .2; }));
   if (selRing.visible) { const g = objOf(selected); if (g) selRing.position.set(g.position.x, .02, g.position.z); selRing.material.opacity = .6 + Math.sin(t * 5) * .3; }
   renderer.render(scene, camera);
