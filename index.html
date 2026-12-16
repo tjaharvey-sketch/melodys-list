@@ -161,7 +161,11 @@ const KEY = 'melody-app-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const size = (svg, n) => svg.replace(/__S__/g, n);
-const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+/* The app's day runs 2am to 2am, Vancouver time, so late-night rituals count for the evening they belong to. */
+const DAY_ENDS_AT = 2, TZ = 'America/Vancouver';
+const vanParts = d => { try { return Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(d).map(p => [p.type, p.value])); } catch (e) { return { year: d.getFullYear(), month: String(d.getMonth() + 1).padStart(2, '0'), day: String(d.getDate()).padStart(2, '0'), hour: String(d.getHours()) }; } };
+const todayStr = () => { const p = vanParts(new Date(Date.now() - DAY_ENDS_AT * 36e5)); return p.year + '-' + p.month + '-' + p.day; };
+const vanHour = () => +vanParts(new Date()).hour % 24;
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const dayNum = () => Math.floor(new Date(todayStr() + 'T12:00:00').getTime() / 864e5);
 
@@ -298,7 +302,7 @@ function vToday() {
   const { top, rest, done, total } = split();
   const n = done.length, cleared = total > 0 && n === total;
   const face = cleared || n >= 3 ? A.melHappy : A.melSmile;
-  const d = new Date();
+  const d = new Date(todayStr() + 'T12:00:00');
   const date = d.toLocaleDateString(undefined, { weekday:'long', month:'short', day:'numeric' });
   const mood = !total ? 'What matters today?' : cleared ? 'All done. Legend.' : MOODS[Math.min(n, MOODS.length - 1)];
   return `<div class="bowtop">${BOW(110, '#F6B5CF')}</div>
@@ -332,7 +336,7 @@ function vToday() {
       <span style="flex:1;display:flex;flex-direction:column"><b class="pf" style="font-size:18px">Your home</b><span style="font-size:13px;color:var(--mute)">${S.tokens ? 'You have ✦ ' + fmt(S.tokens) + ' to spend on furniture, wallpaper and floors.' : 'Tick things off to earn tokens for your home.'}</span></span>
       <span style="color:var(--pink);font-weight:800">→</span>
     </button>
-    ${new Date().getHours() >= 18 ? '<button class="why" data-go="evening">☾ Evening wind-down →</button>' : ''}
+    ${vanHour() >= 18 || vanHour() < DAY_ENDS_AT ? '<button class="why" data-go="evening">☾ Evening wind-down →</button>' : ''}
     <button class="why" data-act="how">${ICON.info} How it works</button>
     ${canSave ? '' : '<p style="font-size:12px;color:var(--mute);text-align:center">Saving is turned off in this browser, so your list resets when you close it.</p>'}`;
 }
@@ -570,7 +574,7 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S && S.day !== todayStr()) { rollover(); render(); } });
 
-window.App = { star: STAR,
+window.App = { star: STAR, todayStr,
   get S() { return S; }, save, toast,
   refund(n) { S.tokens = Math.round((S.tokens + n) * 2) / 2; save(); },
   spend(n) { if (S.tokens < n) return false; S.tokens = Math.round((S.tokens - n) * 2) / 2; save(); return true; }, fmt,
@@ -1744,7 +1748,7 @@ function shopHTML() {
   let grid = '';
   if (shopTab === 'Wallpaper' || shopTab === 'Floors') {
     const k = shopTab === 'Wallpaper' ? 'w' : 'f', list = k === 'w' ? WALLPAPERS : FLOORS;
-    grid = list.map(it => { const own = h.own.includes(it.id); return `<button class="it${own ? ' own' : ''}" data-h="surf" data-k="${k}" data-id="${it.id}" ${!own && s.tokens < it.price ? 'aria-disabled="true"' : ''}><img src="${sw(k, it)}" alt=""><b>${esc2(it.n)}</b><span>${own ? 'Owned · apply' : '✦ ' + it.price}</span></button>`; }).join('');
+    grid = list.map(it => { const own = h.own.includes(it.id); return `<button class="it${own ? ' own' : ''}" data-h="surf" data-k="${k}" data-id="${it.id}" ${!own && s.tokens < it.price ? 'aria-disabled="true"' : ''}><img src="${sw(k, it)}" alt=""><b>${esc2(it.n)}</b><span>${own ? (['w5', 'f0', 'f5', 'f17'].includes(it.id) ? 'Owned · apply' : 'Owned · apply or trade in') : '✦ ' + it.price}</span></button>`; }).join('');
   } else if (shopTab === 'Stored') {
     grid = !h.store.length ? '<p style="grid-column:1/-1;text-align:center;color:var(--mute);font-size:14px;padding:18px 10px">Nothing put away yet. Tap any piece in your home, then “Put away” to keep it here for later.</p>' : h.store.map(o => `<div style="display:flex;flex-direction:column;gap:4px"><button class="it own" data-h="unstore" data-u="${o.u}"><img src="${thumb(o.id)}" alt=""><b>${esc2(ITEM[o.id].n)}</b><span>Place it</span></button><button class="hb" data-h="tradeStored" data-u="${o.u}" style="box-shadow:none;height:34px;font-size:12px;padding:0 6px;border:1.5px solid var(--line);${tradeArm === o.u ? 'background:#F6B5CF;border-color:#F6B5CF' : ''}">${tradeArm === o.u ? 'Tap again: +✦ ' + ITEM[o.id].p : '↩ Trade in ✦ ' + ITEM[o.id].p}</button></div>`).join('');
   } else {
@@ -1757,8 +1761,8 @@ function shopHTML() {
 let surfPick = null, tradeArm = null;
 function surfPickHTML() {
   const { k, id } = surfPick, list = k === 'w' ? WALLPAPERS : FLOORS, it = list.find(x => x.id === id), h = H$();
-  const used = Object.values(h.rooms).some(r => (k === 'w' ? r.wall : r.floor) === id), starter = ['w5', 'f0', 'f5', 'f17'].includes(id);
-  const tradeBtn = starter ? '' : used ? `<span style="font-size:12px;color:var(--mute)">In use, so it can't be traded in yet.</span>` : `<button class="hb" data-h="tradeSurf" style="box-shadow:none;border:1.5px solid var(--line);${tradeArm === id ? 'background:#F6B5CF;border-color:#F6B5CF' : ''}">${tradeArm === id ? 'Tap again: +✦ ' + it.price : '↩ Trade in for ✦ ' + it.price}</button>`;
+  const usedIn = Object.keys(h.rooms).filter(r => (k === 'w' ? h.rooms[r].wall : h.rooms[r].floor) === id), starter = ['w5', 'f0', 'f5', 'f17'].includes(id);
+  const tradeBtn = starter ? '' : `<div style="display:flex;flex-direction:column;gap:4px"><button class="hb" data-h="tradeSurf" style="box-shadow:none;border:1.5px solid var(--line);align-self:flex-start;${tradeArm === id ? 'background:#F6B5CF;border-color:#F6B5CF' : ''}">${tradeArm === id ? 'Tap again to trade in: +✦ ' + it.price : '↩ Trade in for ✦ ' + it.price}</button>${usedIn.length ? `<span style="font-size:12px;color:var(--mute)">${usedIn.map(r => ROOMS[r].n).join(', ')} will go back to the original ${k === 'w' ? 'walls' : 'floor'}.</span>` : ''}</div>`;
   return `<div style="padding:10px 14px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px"><b style="font-size:14px">Use ${esc2(it.n)} in…</b><div style="display:flex;gap:6px;flex-wrap:wrap">${Object.keys(ROOMS).filter(r => !(k === 'w' && ROOMS[r].outdoor)).map(r => `<button class="hb" data-h="applysurf" data-r="${r}" style="box-shadow:none;border:1.5px solid var(--line)">${ROOMS[r].n}</button>`).join('')}<button class="hb" data-h="applysurf" data-r="all" style="box-shadow:none;background:var(--pink);color:#fff">Every room</button></div>${tradeBtn}</div>`;
 }
 function newItemPos(it) {
@@ -1823,7 +1827,7 @@ function handle(e) {
     case 'tradeNo': tradeArm = null; drawUI(); break;
     case 'tradeYes': { const i = h.items.findIndex(o => o.u === selected); if (i < 0) break; const [o] = h.items.splice(i, 1); itemRoot.remove(objOf(o.u)); tradeArm = null; saveH(); window.App.refund(ITEM[o.id].p); select(null); window.App.toast(`+✦ ${ITEM[o.id].p} back. Traded in ${ITEM[o.id].n}.`); drawUI(); break; }
     case 'tradeStored': { const u = b.dataset.u; if (tradeArm !== u) { tradeArm = u; drawUI(); break; } const i = h.store.findIndex(o => o.u === u); if (i < 0) break; const [o] = h.store.splice(i, 1); tradeArm = null; saveH(); window.App.refund(ITEM[o.id].p); window.App.toast(`+✦ ${ITEM[o.id].p} back. Traded in ${ITEM[o.id].n}.`); drawUI(); break; }
-    case 'tradeSurf': { const { k, id } = surfPick, it = (k === 'w' ? WALLPAPERS : FLOORS).find(x => x.id === id); if (tradeArm !== id) { tradeArm = id; drawUI(); break; } if (Object.values(h.rooms).some(r => (k === 'w' ? r.wall : r.floor) === id)) break; h.own = h.own.filter(x => x !== id); tradeArm = null; surfPick = null; saveH(); window.App.refund(it.price); window.App.toast(`+✦ ${it.price} back. Traded in ${it.n}.`); drawUI(); break; }
+    case 'tradeSurf': { const { k, id } = surfPick, it = (k === 'w' ? WALLPAPERS : FLOORS).find(x => x.id === id); if (tradeArm !== id) { tradeArm = id; drawUI(); break; } const base = DEFAULT_HOME().rooms; Object.keys(h.rooms).forEach(r => { if (k === 'w' && h.rooms[r].wall === id) { h.rooms[r].wall = base[r].wall; applyWall(r, base[r].wall); } if (k === 'f' && h.rooms[r].floor === id) { h.rooms[r].floor = base[r].floor; applyFloor(r, base[r].floor); } }); h.own = h.own.filter(x => x !== id); tradeArm = null; surfPick = null; saveH(); window.App.refund(it.price); window.App.toast(`+✦ ${it.price} back. Traded in ${it.n}.`); drawUI(); break; }
     case 'time': { const order = ['day', 'sunset', 'night']; setTime(order[(order.indexOf(h.time || 'day') + 1) % 3]); break; }
     case 'walls': wallsDown = !wallsDown; drawUI(); break;
     case 'walk': select(null); shopOpen = false; mode = 'walk'; walk.x = 2.6; walk.z = 2.6; walk.yaw = Math.PI / 2; walk.pitch = -.05; drawUI(); break;
